@@ -1,0 +1,89 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-rideapp}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-rideapp-local}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  matching-worker:
+    build:
+      context: .
+      dockerfile: src/Ride.MatchingWorker/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8081
+      ConnectionStrings__Database: Data Source=/data/matching.db
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RABBITMQ_USER:-rideapp}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-rideapp-local}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    volumes:
+      - matching-data:/data
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: src/Ride.NotificationService/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8082
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RABBITMQ_USER:-rideapp}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-rideapp-local}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+
+  trip-api:
+    build:
+      context: .
+      dockerfile: src/Ride.Api/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Database: Data Source=/data/trips.db
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RABBITMQ_USER:-rideapp}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-rideapp-local}
+      MatchingWorker__BaseUrl: http://matching-worker:8081/
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      matching-worker:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    volumes:
+      - trip-data:/data
+
+  client:
+    profiles: ["client"]
+    build:
+      context: .
+      dockerfile: src/Ride.Client/Dockerfile
+    environment:
+      RIDE_API_URL: http://trip-api:8080/
+      RIDE_NOTIFICATION_URL: http://notification-service:8082/
+    depends_on:
+      - trip-api
+      - notification-service
+    stdin_open: true
+    tty: true
+
+volumes:
+  rabbitmq-data:
+  matching-data:
+  trip-data:

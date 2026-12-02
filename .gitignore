@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+.env
+*.db
+*.db-shm
+*.db-wal
