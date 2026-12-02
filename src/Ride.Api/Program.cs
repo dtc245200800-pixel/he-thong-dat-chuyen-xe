@@ -17,6 +17,8 @@ builder.Services.AddHttpClient("matching-worker", client =>
 });
 
 var app = builder.Build();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -25,6 +27,22 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+app.MapGet("/app-config.js", (HttpRequest request, IConfiguration configuration) =>
+{
+    var notificationBaseUrl = configuration["NotificationService:PublicUrl"];
+    if (string.IsNullOrWhiteSpace(notificationBaseUrl))
+    {
+        notificationBaseUrl = $"{request.Scheme}://{request.Host.Host}:8082";
+    }
+
+    var baseUri = new Uri(notificationBaseUrl.EndsWith('/') ? notificationBaseUrl : $"{notificationBaseUrl}/");
+    var config = new
+    {
+        notificationHubUrl = new Uri(baseUri, "hubs/trips").ToString()
+    };
+    var script = $"window.rideConfig = {JsonSerializer.Serialize(config, RideJson.Options)};";
+    return Results.Text(script, "application/javascript");
+});
 
 app.MapPost("/trips", async (
     CreateTripRequest request,

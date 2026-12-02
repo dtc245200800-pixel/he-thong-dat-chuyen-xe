@@ -42,6 +42,7 @@ services:
       RabbitMq__HostName: rabbitmq
       RabbitMq__UserName: ${RABBITMQ_USER:-rideapp}
       RabbitMq__Password: ${RABBITMQ_PASSWORD:-rideapp-local}
+      Cors__WebOrigin: http://localhost:8080
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -59,6 +60,7 @@ services:
       RabbitMq__UserName: ${RABBITMQ_USER:-rideapp}
       RabbitMq__Password: ${RABBITMQ_PASSWORD:-rideapp-local}
       MatchingWorker__BaseUrl: http://matching-worker:8081/
+      NotificationService__PublicUrl: http://localhost:8082
     depends_on:
       rabbitmq:
         condition: service_healthy

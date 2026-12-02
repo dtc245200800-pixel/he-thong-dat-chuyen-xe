@@ -6,22 +6,28 @@ dữ liệu riêng; RabbitMQ vận chuyển yêu cầu và sự kiện giữa c�
 
 ## Chạy toàn hệ thống
 
-Yêu cầu: .NET 10 SDK để chạy client trên máy; Docker Desktop có Docker Compose
-để khởi chạy các service.
+Yêu cầu: Docker Desktop có Docker Compose. Dự án có giao diện web được phục vụ
+ngay trên Trip API.
 
 ```powershell
 docker compose up --build -d
-dotnet run --project src\Ride.Client\Ride.Client.csproj
 ```
 
-Nhập Passenger ID khi client khởi chạy. Chọn **1. Đặt chuyến**, sau đó dùng
-Trip ID trả về để tra cứu chi tiết, xem lịch sử hoặc cập nhật trạng thái. Client
-đăng ký nhận trạng thái chuyến xe qua SignalR trong thời gian thực.
+Mở **http://localhost:8080** trên trình duyệt, nhập mã hành khách rồi chọn
+**Kết nối**. Tại trang này bạn có thể đặt chuyến, xem chi tiết và lịch sử, cập
+nhật trạng thái, xem tài xế khả dụng và nhận thông báo ghép chuyến qua SignalR.
+
+Ứng dụng console vẫn có thể chạy tùy chọn nếu máy đã cài .NET 10 SDK:
+
+```powershell
+dotnet run --project src\Ride.Client\Ride.Client.csproj
+```
 
 Các địa chỉ mặc định:
 
 | Thành phần | URL |
 | --- | --- |
+| Giao diện web | http://localhost:8080 |
 | Trip API | http://localhost:8080 |
 | Matching Worker / danh sách tài xế | http://localhost:8081 |
 | SignalR hub | http://localhost:8082/hubs/trips |
@@ -115,8 +121,9 @@ dotnet test RideBooking.slnx --no-build
 Cấu hình được đọc từ biến môi trường: `ConnectionStrings__Database`,
 `RabbitMq__HostName`, `RabbitMq__Port`, `RabbitMq__UserName`,
 `RabbitMq__Password`, `MatchingWorker__BaseUrl`, `RIDE_API_URL` và
-`RIDE_NOTIFICATION_URL`. Mỗi service có Dockerfile riêng; cấu hình Compose dùng
-service name để các container giao tiếp trong Docker network.
+`RIDE_NOTIFICATION_URL`, `NotificationService__PublicUrl` và `Cors__WebOrigin`.
+Mỗi service có Dockerfile riêng; cấu hình Compose dùng service name để các
+container giao tiếp trong Docker network.
 
 Không commit file `.env`, thông tin xác thực thật, hoặc dữ liệu cơ sở dữ liệu.
 Để đưa mã nguồn lên GitHub, tạo repository riêng rồi cấu hình remote của

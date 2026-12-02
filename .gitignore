@@ -3,6 +3,8 @@
 .vs/
 .idea/
 .env
+node_modules/
+src/Ride.Api/wwwroot/
 *.db
 *.db-shm
 *.db-wal

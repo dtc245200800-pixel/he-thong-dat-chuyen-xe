@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#082f2c">
+    <meta name="description" content="Đặt chuyến xe và theo dõi tài xế theo thời gian thực.">
+    <title>RideFlow — Đặt chuyến xe</title>
+    <link rel="preload" href="/fonts/files/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/files/manrope-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/fonts/manrope.css">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/lib/signalr.min.js" defer></script>
+    <script src="/app-config.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="RideFlow trang chủ">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>ride<span class="brand-accent">flow</span></span>
+      </a>
+      <div class="topbar-right">
+        <span id="connectionBadge" class="connection-badge">
+          <span class="connection-dot"></span>
+          <span id="connectionText">Chưa kết nối</span>
+        </span>
+        <a class="api-link" href="/health" target="_blank" rel="noreferrer">Trạng thái hệ thống</a>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero">
+        <div class="hero-content">
+          <p class="eyebrow"><span class="hero-eyebrow-dot"></span> RIDEFLOW · DI CHUYỂN THẬT ĐƠN GIẢN</p>
+          <h1>Chạm điểm đến.<br><span>Chuyến đi bắt đầu.</span></h1>
+          <p class="hero-copy">Đặt xe trong vài giây. Theo dõi tài xế và trạng thái chuyến đi ngay trên màn hình.</p>
+          <a class="hero-cta" href="#tripForm">Đặt chuyến ngay <span aria-hidden="true">→</span></a>
+          <p class="hero-caption"><span aria-hidden="true">✦</span> Kết nối nhanh · Theo dõi theo thời gian thực</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-map-grid"></div>
+          <svg class="hero-route" viewBox="0 0 360 230" fill="none">
+            <path d="M66 54C110 49 116 111 164 112C211 113 209 61 255 74C295 85 270 157 307 170" />
+          </svg>
+          <div class="hero-map-label"><span></span> HÀNH TRÌNH CỦA BẠN</div>
+          <span class="hero-map-pin pickup"></span>
+          <span class="hero-map-pin destination"></span>
+          <div class="hero-car">↗</div>
+          <div class="route-card route-card-pickup">
+            <span class="route-card-icon pickup-icon">●</span>
+            <span><small>ĐIỂM ĐÓN</small><strong>Sẵn sàng khởi hành</strong></span>
+          </div>
+          <div class="route-card route-card-destination">
+            <span class="route-card-icon destination-icon">◆</span>
+            <span><small>ĐIỂM ĐẾN</small><strong>Chuyến đi của bạn</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="passenger-bar panel">
+        <div class="passenger-copy">
+          <span class="step-number">01</span>
+          <div>
+            <label for="passengerId">Mã hành khách</label>
+            <p>Dùng cùng mã này để xem lại các chuyến của bạn.</p>
+          </div>
+        </div>
+        <div class="passenger-controls">
+          <input id="passengerId" name="passengerId" maxlength="100" placeholder="Ví dụ: passenger-001" autocomplete="username">
+          <button id="connectButton" class="button button-dark" type="button">Kết nối</button>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel booking-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ĐẶT CHUYẾN</p>
+              <h2>Bạn muốn đi đâu?</h2>
+            </div>
+            <span class="heading-icon" aria-hidden="true">↗</span>
+          </div>
+          <form id="tripForm" class="trip-form">
+            <label for="pickup">Điểm đón</label>
+            <div class="input-with-icon">
+              <span class="location-dot pickup-dot" aria-hidden="true"></span>
+              <input id="pickup" name="pickup" maxlength="300" placeholder="Nhập địa chỉ đón" required>
+            </div>
+            <div class="route-connector" aria-hidden="true"></div>
+            <label for="dropoff">Điểm đến</label>
+            <div class="input-with-icon">
+              <span class="location-dot destination-dot" aria-hidden="true"></span>
+              <input id="dropoff" name="dropoff" maxlength="300" placeholder="Nhập địa chỉ đến" required>
+            </div>
+            <button id="bookButton" class="button button-primary button-wide" type="submit">
+              Tìm chuyến xe <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p class="form-hint">Tài xế khả dụng sẽ được ghép tự động.</p>
+        </section>
+
+        <section class="panel drivers-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SẴN SÀNG ĐÓN BẠN</p>
+              <h2>Tài xế khả dụng</h2>
+            </div>
+            <button id="refreshDriversButton" class="icon-button" type="button" aria-label="Làm mới danh sách tài xế" title="Làm mới">↻</button>
+          </div>
+          <div id="driversList" class="drivers-list">
+            <p class="empty-state">Đang tải danh sách tài xế…</p>
+          </div>
+        </section>
+      </div>
+
+      <section id="tripDetail" class="panel detail-panel" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CHI TIẾT CHUYẾN</p>
+            <h2 id="detailTitle">Chuyến xe</h2>
+          </div>
+          <button id="closeDetailButton" class="icon-button" type="button" aria-label="Đóng chi tiết">×</button>
+        </div>
+        <div id="detailContent"></div>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">HÀNH TRÌNH CỦA BẠN</p>
+            <h2>Lịch sử chuyến</h2>
+          </div>
+          <button id="refreshHistoryButton" class="button button-quiet" type="button">Làm mới</button>
+        </div>
+        <div id="tripHistory" class="history-list">
+          <p class="empty-state">Kết nối bằng mã hành khách để xem lịch sử chuyến.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>RideFlow</span>
+        <span>Đặt chuyến dễ dàng · Cập nhật theo thời gian thực</span>
+      </footer>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
