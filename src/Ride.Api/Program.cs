@@ -15,6 +15,12 @@ builder.Services.AddHttpClient("matching-worker", client =>
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(5);
 });
+builder.Services.AddHttpClient("notification-service", client =>
+{
+    var baseUrl = builder.Configuration["NotificationService:BaseUrl"] ?? "http://localhost:8082/";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(5);
+});
 
 var app = builder.Build();
 app.UseDefaultFiles();
@@ -27,6 +33,24 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+app.MapGet("/health/services", async (
+    IHttpClientFactory clients,
+    CancellationToken cancellationToken) =>
+{
+    var dependencyChecks = await Task.WhenAll(
+        CheckServiceHealthAsync("Matching Worker", clients.CreateClient("matching-worker"), cancellationToken),
+        CheckServiceHealthAsync("Notification Service", clients.CreateClient("notification-service"), cancellationToken));
+    var services = new[]
+    {
+        new ServiceHealth("Trip API", "healthy", 0, null),
+        dependencyChecks[0],
+        dependencyChecks[1]
+    };
+    var healthy = services.All(service => service.Status == "healthy");
+    return Results.Json(
+        new { status = healthy ? "healthy" : "degraded", checkedAt = DateTimeOffset.UtcNow, services },
+        statusCode: healthy ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable);
+});
 app.MapGet("/app-config.js", (HttpRequest request, IConfiguration configuration) =>
 {
     var notificationBaseUrl = configuration["NotificationService:PublicUrl"];
@@ -209,5 +233,33 @@ static TripDto ToDto(TripRecord trip) =>
         trip.DriverName,
         trip.RequestedAt,
         trip.UpdatedAt);
+
+static async Task<ServiceHealth> CheckServiceHealthAsync(
+    string name,
+    HttpClient client,
+    CancellationToken cancellationToken)
+{
+    var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+    try
+    {
+        using var response = await client.GetAsync("/health", cancellationToken);
+        stopwatch.Stop();
+        return response.IsSuccessStatusCode
+            ? new ServiceHealth(name, "healthy", stopwatch.ElapsedMilliseconds, null)
+            : new ServiceHealth(name, "unhealthy", stopwatch.ElapsedMilliseconds, $"HTTP {(int)response.StatusCode}");
+    }
+    catch (HttpRequestException)
+    {
+        stopwatch.Stop();
+        return new ServiceHealth(name, "unreachable", stopwatch.ElapsedMilliseconds, "Không thể kết nối dịch vụ.");
+    }
+    catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+    {
+        stopwatch.Stop();
+        return new ServiceHealth(name, "timeout", stopwatch.ElapsedMilliseconds, "Dịch vụ phản hồi quá thời gian.");
+    }
+}
+
+public sealed record ServiceHealth(string Name, string Status, long ResponseTimeMs, string? Detail);
 
 public partial class Program { }

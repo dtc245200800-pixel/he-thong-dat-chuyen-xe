@@ -508,6 +508,30 @@ input:focus { border-color: #32b99f; background: white; box-shadow: 0 0 0 4px rg
 .toast.is-visible { opacity: 1; transform: translateY(0); }
 .toast.is-error { border-color: #f0caca; }
 
+.status-page { min-height: calc(100vh - 74px); padding-top: 54px; }
+.status-hero { margin: 0 0 24px; }
+.status-hero h1 { margin: 0; color: var(--ink); font-size: clamp(30px, 4vw, 42px); letter-spacing: -1.6px; }
+.status-hero > p:last-child { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.status-panel { padding: 26px; }
+.status-summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.status-summary .eyebrow { margin-bottom: 5px; }
+.status-summary h2 { margin: 0; font-size: 19px; letter-spacing: -.5px; }
+.status-summary h2.is-degraded { color: #a76b08; }
+.status-timestamp { margin: 9px 0 0; color: #879692; font-size: 10px; }
+.service-list { display: grid; gap: 11px; margin-top: 21px; }
+.service-card { display: flex; align-items: center; gap: 13px; padding: 15px; border: 1px solid #e6efed; border-radius: 14px; background: #fcfefd; }
+.service-indicator { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: #9daaa7; box-shadow: 0 0 0 4px rgba(125, 145, 139, .1); }
+.service-indicator.is-healthy { background: #12a783; box-shadow: 0 0 0 4px rgba(18, 167, 131, .13); }
+.service-indicator.is-unhealthy, .service-indicator.is-unreachable, .service-indicator.is-timeout { background: #d65b57; box-shadow: 0 0 0 4px rgba(214, 91, 87, .12); }
+.service-info { min-width: 0; flex: 1; }
+.service-info h3 { margin: 0; font-size: 13px; font-weight: 750; }
+.service-info p { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.service-state { display: grid; justify-items: end; gap: 3px; flex: 0 0 auto; }
+.service-state strong { color: #087f70; font-size: 10px; }
+.service-state.is-unhealthy strong, .service-state.is-unreachable strong, .service-state.is-timeout strong { color: #b64848; }
+.service-state span { color: #879692; font-size: 9px; }
+.status-note { max-width: 720px; margin: 15px 3px; color: #7e8f8b; font-size: 10px; line-height: 1.6; }
+
 button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 3px solid rgba(35, 183, 155, .42);
   outline-offset: 3px;
@@ -522,6 +546,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .hero-copy { max-width: 340px; font-size: 12px; }
   .hero-art { position: absolute; top: 50%; right: -82px; width: 310px; height: 225px; margin: 0; opacity: .2; transform: translateY(-50%); }
   .hero-map-label, .route-card { display: none; }
+  .status-page { min-height: calc(100vh - 64px); padding-top: 34px; }
   .passenger-bar { align-items: flex-start; flex-direction: column; gap: 15px; padding: 18px; }
   .passenger-controls { width: 100%; }
   .content-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
@@ -539,6 +564,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .passenger-controls { flex-direction: column; }
   .trip-row { align-items: flex-start; flex-direction: column; }
   .trip-row-actions { width: 100%; justify-content: space-between; }
+  .status-panel { padding: 19px; }
+  .status-summary { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .status-summary .button { width: 100%; }
+  .service-card { align-items: flex-start; }
+  .service-state { white-space: nowrap; }
   .footer { gap: 14px; flex-direction: column; }
 }
 

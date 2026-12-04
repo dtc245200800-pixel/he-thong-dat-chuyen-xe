@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#082f2c">
+    <meta name="description" content="Kiểm tra tình trạng các dịch vụ RideFlow.">
+    <title>RideFlow — Trạng thái hệ thống</title>
+    <link rel="preload" href="/fonts/files/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/files/manrope-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/fonts/manrope.css">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/status.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="RideFlow trang chủ">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>ride<span class="brand-accent">flow</span></span>
+      </a>
+      <a class="api-link" href="/">← Quay lại đặt chuyến</a>
+    </header>
+
+    <main class="page-shell status-page">
+      <section class="status-hero">
+        <p class="eyebrow">RIDEFLOW · GIÁM SÁT DỊCH VỤ</p>
+        <h1>Tình trạng hệ thống</h1>
+        <p>Kiểm tra khả năng phản hồi của các thành phần đang phục vụ ứng dụng.</p>
+      </section>
+
+      <section class="panel status-panel" aria-live="polite">
+        <div class="status-summary">
+          <div>
+            <p class="eyebrow">TỔNG QUAN</p>
+            <h2 id="overallStatus">Đang kiểm tra…</h2>
+          </div>
+          <button id="refreshStatus" class="button button-quiet" type="button">Kiểm tra lại</button>
+        </div>
+        <p id="checkedAt" class="status-timestamp"></p>
+        <div id="serviceList" class="service-list">
+          <p class="empty-state">Đang kiểm tra các dịch vụ…</p>
+        </div>
+      </section>
+
+      <p class="status-note">Trang này kiểm tra Trip API, Matching Worker và Notification Service. Nếu dịch vụ phụ thuộc không phản hồi, trạng thái tổng quan sẽ là “Cần kiểm tra”.</p>
+      <footer class="footer"><span>RideFlow</span><span>Trạng thái dịch vụ</span></footer>
+    </main>
+  </body>
+</html>

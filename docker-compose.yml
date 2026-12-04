@@ -60,6 +60,7 @@ services:
       RabbitMq__UserName: ${RABBITMQ_USER:-rideapp}
       RabbitMq__Password: ${RABBITMQ_PASSWORD:-rideapp-local}
       MatchingWorker__BaseUrl: http://matching-worker:8081/
+      NotificationService__BaseUrl: http://notification-service:8082/
       NotificationService__PublicUrl: http://localhost:8082
     depends_on:
       rabbitmq:
