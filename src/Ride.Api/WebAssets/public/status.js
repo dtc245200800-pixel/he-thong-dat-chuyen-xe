@@ -6,7 +6,8 @@ const refreshButton = document.querySelector("#refreshStatus");
 const serviceDescriptions = {
   "Trip API": "Tiếp nhận yêu cầu đặt chuyến và cung cấp API.",
   "Matching Worker": "Ghép chuyến với tài xế khả dụng.",
-  "Notification Service": "Gửi cập nhật trạng thái theo thời gian thực."
+  "Notification Service": "Gửi cập nhật trạng thái theo thời gian thực.",
+  RabbitMQ: "Message broker chuyển yêu cầu và sự kiện giữa các dịch vụ."
 };
 
 const statusLabels = {

@@ -65,10 +65,11 @@ Các endpoint chính được đặt trên Trip API:
 | `PATCH` | `/trips/{id}/status` | Chuyển trạng thái chuyến |
 | `GET` | `/drivers/available` | Danh sách tài xế hiện có thể nhận chuyến |
 | `GET` | `/health` | Kiểm tra Trip API |
-| `GET` | `/health/services` | Kiểm tra Trip API, Matching Worker và Notification Service |
+| `GET` | `/health/services` | Kiểm tra Trip API, Matching Worker, Notification Service và RabbitMQ |
 
 Trang **Trạng thái hệ thống** trên giao diện web hiển thị trạng thái dễ đọc của
-các service; endpoint `/health` vẫn giữ phản hồi JSON dành cho health check.
+các service và RabbitMQ; endpoint `/health` vẫn giữ phản hồi JSON dành cho
+health check.
 
 Ví dụ tạo chuyến:
 

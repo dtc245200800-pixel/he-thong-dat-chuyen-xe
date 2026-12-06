@@ -1,3 +1,5 @@
+using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Ride.Api;
@@ -21,6 +23,16 @@ builder.Services.AddHttpClient("notification-service", client =>
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(5);
 });
+builder.Services.AddHttpClient("rabbitmq-management", client =>
+{
+    var baseUrl = builder.Configuration["RabbitMq:ManagementUrl"] ?? "http://localhost:15672/";
+    client.BaseAddress = new Uri(baseUrl.EndsWith('/') ? baseUrl : $"{baseUrl}/");
+    client.Timeout = TimeSpan.FromSeconds(5);
+    var userName = builder.Configuration["RabbitMq:UserName"] ?? "guest";
+    var password = builder.Configuration["RabbitMq:Password"] ?? "guest";
+    var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{userName}:{password}"));
+    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
+});
 
 var app = builder.Build();
 app.UseDefaultFiles();
@@ -39,12 +51,18 @@ app.MapGet("/health/services", async (
 {
     var dependencyChecks = await Task.WhenAll(
         CheckServiceHealthAsync("Matching Worker", clients.CreateClient("matching-worker"), cancellationToken),
-        CheckServiceHealthAsync("Notification Service", clients.CreateClient("notification-service"), cancellationToken));
+        CheckServiceHealthAsync("Notification Service", clients.CreateClient("notification-service"), cancellationToken),
+        CheckServiceHealthAsync(
+            "RabbitMQ",
+            clients.CreateClient("rabbitmq-management"),
+            cancellationToken,
+            "/api/overview"));
     var services = new[]
     {
         new ServiceHealth("Trip API", "healthy", 0, null),
         dependencyChecks[0],
-        dependencyChecks[1]
+        dependencyChecks[1],
+        dependencyChecks[2]
     };
     var healthy = services.All(service => service.Status == "healthy");
     return Results.Json(
@@ -237,12 +255,13 @@ static TripDto ToDto(TripRecord trip) =>
 static async Task<ServiceHealth> CheckServiceHealthAsync(
     string name,
     HttpClient client,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken,
+    string healthPath = "/health")
 {
     var stopwatch = System.Diagnostics.Stopwatch.StartNew();
     try
     {
-        using var response = await client.GetAsync("/health", cancellationToken);
+        using var response = await client.GetAsync(healthPath, cancellationToken);
         stopwatch.Stop();
         return response.IsSuccessStatusCode
             ? new ServiceHealth(name, "healthy", stopwatch.ElapsedMilliseconds, null)

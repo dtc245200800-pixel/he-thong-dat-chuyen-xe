@@ -59,6 +59,7 @@ services:
       RabbitMq__HostName: rabbitmq
       RabbitMq__UserName: ${RABBITMQ_USER:-rideapp}
       RabbitMq__Password: ${RABBITMQ_PASSWORD:-rideapp-local}
+      RabbitMq__ManagementUrl: http://rabbitmq:15672/
       MatchingWorker__BaseUrl: http://matching-worker:8081/
       NotificationService__BaseUrl: http://notification-service:8082/
       NotificationService__PublicUrl: http://localhost:8082
