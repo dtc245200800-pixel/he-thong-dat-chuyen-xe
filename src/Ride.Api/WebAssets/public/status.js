@@ -2,6 +2,8 @@ const overallStatus = document.querySelector("#overallStatus");
 const checkedAt = document.querySelector("#checkedAt");
 const serviceList = document.querySelector("#serviceList");
 const refreshButton = document.querySelector("#refreshStatus");
+const refreshIntervalMs = 15000;
+let isChecking = false;
 
 const serviceDescriptions = {
   "Trip API": "Tiếp nhận yêu cầu đặt chuyến và cung cấp API.",
@@ -17,13 +19,30 @@ const statusLabels = {
   timeout: "Phản hồi quá hạn"
 };
 
-refreshButton.addEventListener("click", checkSystemStatus);
-checkSystemStatus();
+refreshButton.addEventListener("click", () => checkSystemStatus(true));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    checkSystemStatus();
+  }
+});
+window.setInterval(() => {
+  if (document.visibilityState === "visible") {
+    checkSystemStatus();
+  }
+}, refreshIntervalMs);
+checkSystemStatus(true);
 
-async function checkSystemStatus() {
+async function checkSystemStatus(showLoading = false) {
+  if (isChecking) {
+    return;
+  }
+
+  isChecking = true;
   refreshButton.disabled = true;
-  overallStatus.textContent = "Đang kiểm tra…";
-  serviceList.replaceChildren(createMessage("Đang kiểm tra các dịch vụ…"));
+  if (showLoading) {
+    overallStatus.textContent = "Đang kiểm tra…";
+    serviceList.replaceChildren(createMessage("Đang kiểm tra các dịch vụ…"));
+  }
 
   try {
     const response = await fetch("/health/services", { cache: "no-store" });
@@ -41,6 +60,7 @@ async function checkSystemStatus() {
     serviceList.replaceChildren(createMessage("Vui lòng kiểm tra Trip API rồi thử lại."));
   } finally {
     refreshButton.disabled = false;
+    isChecking = false;
   }
 }
 

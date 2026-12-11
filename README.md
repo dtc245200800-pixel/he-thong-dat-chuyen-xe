@@ -69,7 +69,8 @@ Các endpoint chính được đặt trên Trip API:
 
 Trang **Trạng thái hệ thống** trên giao diện web hiển thị trạng thái dễ đọc của
 các service và RabbitMQ; endpoint `/health` vẫn giữ phản hồi JSON dành cho
-health check.
+health check. Dashboard tự làm mới mỗi 15 giây khi đang mở và kiểm tra lại khi
+người dùng quay lại tab.
 
 Ví dụ tạo chuyến:
 
