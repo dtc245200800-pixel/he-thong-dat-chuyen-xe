@@ -13,6 +13,7 @@ const toast = document.querySelector("#toast");
 let activePassengerId = null;
 let selectedTrip = null;
 let toastTimer;
+let passengerConnectionPromise = null;
 
 const connection = new signalR.HubConnectionBuilder()
   .withUrl(window.rideConfig.notificationHubUrl)
@@ -81,7 +82,16 @@ tripForm.addEventListener("submit", async (event) => {
   }
 });
 
-async function connectPassenger() {
+function connectPassenger() {
+  if (!passengerConnectionPromise) {
+    passengerConnectionPromise = connectPassengerCore().finally(() => {
+      passengerConnectionPromise = null;
+    });
+  }
+  return passengerConnectionPromise;
+}
+
+async function connectPassengerCore() {
   const passengerId = passengerInput.value.trim();
   if (!passengerId) {
     passengerInput.focus();
