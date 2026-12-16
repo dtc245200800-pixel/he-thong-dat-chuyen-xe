@@ -47,9 +47,11 @@ await using (var scope = app.Services.CreateAsyncScope())
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 app.MapGet("/health/services", async (
     IHttpClientFactory clients,
+    TripApiDbContext db,
     CancellationToken cancellationToken) =>
 {
     var dependencyChecks = await Task.WhenAll(
+        CheckDatabaseHealthAsync(db, cancellationToken),
         CheckServiceHealthAsync("Matching Worker", clients.CreateClient("matching-worker"), cancellationToken),
         CheckServiceHealthAsync("Notification Service", clients.CreateClient("notification-service"), cancellationToken),
         CheckServiceHealthAsync(
@@ -62,7 +64,8 @@ app.MapGet("/health/services", async (
         new ServiceHealth("Trip API", "healthy", 0, null),
         dependencyChecks[0],
         dependencyChecks[1],
-        dependencyChecks[2]
+        dependencyChecks[2],
+        dependencyChecks[3]
     };
     var healthy = services.All(service => service.Status == "healthy");
     return Results.Json(
@@ -251,6 +254,18 @@ static TripDto ToDto(TripRecord trip) =>
         trip.DriverName,
         trip.RequestedAt,
         trip.UpdatedAt);
+
+static async Task<ServiceHealth> CheckDatabaseHealthAsync(
+    TripApiDbContext db,
+    CancellationToken cancellationToken)
+{
+    var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+    var canConnect = await db.Database.CanConnectAsync(cancellationToken);
+    stopwatch.Stop();
+    return canConnect
+        ? new ServiceHealth("Trip Database", "healthy", stopwatch.ElapsedMilliseconds, null)
+        : new ServiceHealth("Trip Database", "unhealthy", stopwatch.ElapsedMilliseconds, "Không thể kết nối cơ sở dữ liệu.");
+}
 
 static async Task<ServiceHealth> CheckServiceHealthAsync(
     string name,
