@@ -1,6 +1,7 @@
 services:
   rabbitmq:
     image: rabbitmq:3-management
+    restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-rideapp}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-rideapp-local}
@@ -16,6 +17,7 @@ services:
       - rabbitmq-data:/var/lib/rabbitmq
 
   matching-worker:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: src/Ride.MatchingWorker/Dockerfile
@@ -34,6 +36,7 @@ services:
       - matching-data:/data
 
   notification-service:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: src/Ride.NotificationService/Dockerfile
@@ -50,6 +53,7 @@ services:
       - "8082:8082"
 
   trip-api:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: src/Ride.Api/Dockerfile

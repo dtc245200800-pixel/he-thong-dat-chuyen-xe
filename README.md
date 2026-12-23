@@ -51,7 +51,9 @@ docker compose down
 ```
 
 SQLite và RabbitMQ được lưu trong Docker named volumes. `docker compose down`
-giữ nguyên dữ liệu; không xóa volume nếu cần giữ lịch sử chuyến.
+giữ nguyên dữ liệu; không xóa volume nếu cần giữ lịch sử chuyến. Các service
+chính tự khởi động lại sau khi tiến trình lỗi hoặc Docker khởi động lại; lệnh
+`docker compose down` vẫn dừng toàn bộ hệ thống theo yêu cầu.
 
 ## API
 
