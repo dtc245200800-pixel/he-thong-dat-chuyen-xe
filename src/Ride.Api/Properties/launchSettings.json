@@ -5,9 +5,18 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "http://localhost:5049",
+      "applicationUrl": "http://localhost:8080",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "RabbitMq__HostName": "localhost",
+        "RabbitMq__Port": "5672",
+        "RabbitMq__UserName": "rideapp",
+        "RabbitMq__Password": "rideapp-local",
+        "RabbitMq__ManagementUrl": "http://localhost:15672/",
+        "MatchingWorker__BaseUrl": "http://localhost:8081/",
+        "NotificationService__BaseUrl": "http://localhost:8082/",
+        "NotificationService__PublicUrl": "http://localhost:8082",
+        "Cors__WebOrigin": "http://localhost:8080"
       }
     },
     "https": {

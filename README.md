@@ -4,7 +4,55 @@ Giải pháp mẫu dùng C# / .NET 10, ASP.NET Core Minimal API, RabbitMQ, Signa
 SQLite và Docker Compose. Trip API và Matching Worker lưu dữ liệu ở hai cơ sở
 dữ liệu riêng; RabbitMQ vận chuyển yêu cầu và sự kiện giữa các service.
 
-## Chạy toàn hệ thống
+## Chạy bằng .NET trên Windows
+
+Yêu cầu .NET 10 SDK và RabbitMQ đang chạy trên máy tại `localhost:5672`. Tài
+khoản demo phải là `rideapp` / `rideapp-local`; bật plugin quản trị tại
+`localhost:15672` để dashboard kiểm tra broker.
+
+Build một lần trước khi chạy các service:
+
+```powershell
+dotnet build RideBooking.slnx
+```
+
+Mở ba terminal PowerShell tại thư mục dự án và chạy mỗi lệnh trong một terminal:
+
+```powershell
+dotnet run --no-build --project src\Ride.Api\Ride.Api.csproj
+```
+
+```powershell
+dotnet run --no-build --project src\Ride.MatchingWorker\Ride.MatchingWorker.csproj
+```
+
+```powershell
+dotnet run --no-build --project src\Ride.NotificationService\Ride.NotificationService.csproj
+```
+
+Các HTTP launch profile cấu hình sẵn cổng, RabbitMQ và địa chỉ giữa các
+service. Mở **http://localhost:8080**; nhấn `Ctrl+C` trong từng terminal để
+dừng các service .NET. RabbitMQ chạy như Windows service riêng; kiểm tra bằng
+`Get-Service RabbitMQ`. Nếu broker đang dừng, mở PowerShell bằng quyền quản trị
+và chạy `Start-Service RabbitMQ`.
+
+Nếu gặp lỗi `address already in use`, một instance cũ đang giữ cổng. Dừng
+instance cũ bằng `Ctrl+C` trong terminal của nó. Nếu instance chạy nền, lệnh
+sau chỉ dừng tiến trình RideFlow đang nghe trên các cổng mặc định:
+
+```powershell
+$ports = 8080, 8081, 8082
+$processIds = Get-NetTCPConnection -State Listen -LocalPort $ports -ErrorAction SilentlyContinue |
+  Select-Object -ExpandProperty OwningProcess -Unique
+foreach ($processId in $processIds) {
+  $process = Get-CimInstance Win32_Process -Filter "ProcessId=$processId"
+  if ($process.CommandLine -match 'Ride\.(Api|MatchingWorker|NotificationService)\.(exe|dll)') {
+    Stop-Process -Id $processId
+  }
+}
+```
+
+## Chạy toàn hệ thống bằng Docker Compose
 
 Yêu cầu: Docker Desktop có Docker Compose. Dự án có giao diện web được phục vụ
 ngay trên Trip API.

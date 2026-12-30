@@ -4,10 +4,15 @@
     "http": {
       "commandName": "Project",
       "dotnetRunMessages": true,
-      "launchBrowser": true,
-      "applicationUrl": "http://localhost:5210",
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:8082",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "RabbitMq__HostName": "localhost",
+        "RabbitMq__Port": "5672",
+        "RabbitMq__UserName": "rideapp",
+        "RabbitMq__Password": "rideapp-local",
+        "Cors__WebOrigin": "http://localhost:8080"
       }
     },
     "https": {
